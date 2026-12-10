@@ -38,7 +38,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
       </CardContent>
       <CardFooter>
         <Button asChild className="w-full bg-primary hover:bg-primary/90">
-          <Link to={`/event/${event.id}`}>Ver Detalles</Link>
+          <Link to={`/event/${event.id}`}>Ver Panorama</Link>
         </Button>
       </CardFooter>
     </Card>

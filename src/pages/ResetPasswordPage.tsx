@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Lock, ShieldAlert, KeyRound } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { initialAuthCallback } from '@/lib/authRecovery';
 
 const ResetPasswordPage: React.FC = () => {
   const [password, setPassword] = useState('');
@@ -17,29 +18,37 @@ const ResetPasswordPage: React.FC = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-    const params = new URLSearchParams(hash);
-    const cameFromRecoveryLink =
-      params.get('type') === 'recovery' || (params.has('access_token') && params.has('refresh_token'));
-
-    if (cameFromRecoveryLink) {
-      // Keep the token out of the address bar; the client already picked it up.
+    let active = true;
+    if (initialAuthCallback.error) {
+      setChecking(false);
       window.history.replaceState(null, '', window.location.pathname);
+      return;
     }
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
-        setReady(true);
-        setChecking(false);
+      if (event === 'SIGNED_OUT' && active) {
+        setReady(false);
       }
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setReady(true);
-      setChecking(false);
-    });
+    const checkRecovery = async () => {
+      try {
+        // Await SDK initialization before removing callback tokens from the URL.
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error || !session) return;
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (active && user && !userError) setReady(true);
+      } catch {
+        if (active) setReady(false);
+      } finally {
+        if (active) {
+          setChecking(false);
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      }
+    };
+    void checkRecovery();
 
-    return () => subscription.unsubscribe();
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,9 +71,10 @@ const ResetPasswordPage: React.FC = () => {
       return;
     }
 
+    if (!ready || loading) return;
     setLoading(true);
+    try {
     const { error } = await supabase.auth.updateUser({ password });
-    setLoading(false);
 
     if (error) {
       toast({
@@ -83,6 +93,11 @@ const ResetPasswordPage: React.FC = () => {
       description: 'Tu nueva contraseña ya está activa. Guárdala en un lugar seguro.',
     });
     navigate('/');
+    } catch {
+      toast({ title: 'No se pudo cambiar la contraseña', description: 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -157,11 +172,11 @@ const ResetPasswordPage: React.FC = () => {
               <div className="text-center space-y-4 py-4">
                 <ShieldAlert className="w-8 h-8 mx-auto text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Este enlace de recuperación ya no es válido o venció. Solicita uno nuevo y úsalo
-                  dentro de la app.
+                  Este enlace de recuperación ya no es válido, venció o ya fue utilizado. Solicita
+                  uno nuevo y abre únicamente el correo más reciente.
                 </p>
                 <Button asChild variant="outline" className="w-full">
-                  <Link to="/auth">Volver a iniciar sesión</Link>
+                  <Link to="/auth?mode=forgot">Solicitar nuevo enlace</Link>
                 </Button>
               </div>
             )}

@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 type AuthMode = 'login' | 'signup' | 'forgot';
 
 const AuthPage: React.FC = () => {
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<AuthMode>(searchParams.get('mode') === 'forgot' ? 'forgot' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -24,8 +25,8 @@ const AuthPage: React.FC = () => {
     e.preventDefault();
     setLoading(true);
 
+    try {
     const { error } = await resetPassword(email);
-    setLoading(false);
 
     if (error) {
       const tooMany = (error as any).status === 429 || /rate limit/i.test(error.message);
@@ -41,10 +42,15 @@ const AuthPage: React.FC = () => {
 
     toast({
       title: 'Revisa tu correo',
-      description: `Si ${email} está registrado, te enviamos un enlace para crear una nueva contraseña. Revisa también la carpeta de spam.`,
+      description: `Si ${email} está registrado, te enviamos un enlace para crear una nueva contraseña. Abre solo el correo más reciente: cada enlace se usa una sola vez. Revisa también spam.`,
     });
     setMode('login');
     setPassword('');
+    } catch {
+      toast({ title: 'No se pudo enviar el enlace', description: 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

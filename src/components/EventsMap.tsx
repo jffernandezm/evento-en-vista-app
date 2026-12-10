@@ -48,7 +48,7 @@ const EventsMap = ({ events, center }: Props) => {
             <strong style="font-size:15px">${esc(e.title)}</strong>
             <div style="margin-top:4px">📅 ${esc(e.dates || '')}</div>
             <div>📍 ${esc(e.distance || '')}</div>
-            <button data-event-id="${esc(e.id)}" style="margin-top:8px;width:100%;padding:6px 8px;border-radius:6px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:0;cursor:pointer">Ver detalles</button>
+            <button data-event-id="${esc(e.id)}" style="margin-top:8px;width:100%;padding:6px 8px;border-radius:6px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:0;cursor:pointer">Ver Panorama</button>
           </div>`)
         .addTo(layer.current!);
     });
