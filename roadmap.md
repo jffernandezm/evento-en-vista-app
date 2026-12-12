@@ -1,6 +1,6 @@
 # Correcciones solicitadas
 - [x] Corregir únicamente los cuatro hallazgos seleccionados: lectura de eventos, recurrencias y cargas en event-images y event-media.
-- [ ] Ejecutar pruebas de las políticas y actualizar el estado de los cuatro hallazgos seleccionados.
+- [x] Ejecutar pruebas de las políticas y verificar que el nuevo análisis no detecta los cuatro hallazgos seleccionados.
 - [x] Corregir recepción y manejo de enlaces de recuperación, incluidos enlaces vencidos.
 - [x] Cambiar los botones del listado y mapa a «Ver Panorama».
 - [x] Verificar los casos de recuperación con pruebas y sesión simulada, sin errores de ejecución.
