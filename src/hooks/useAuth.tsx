@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { getAuthRedirectUrl } from '@/lib/authRedirects';
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -33,7 +34,7 @@ export const useAuth = () => {
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: getAuthRedirectUrl('signup'),
         data: {
           full_name: fullName,
         },
@@ -58,7 +59,7 @@ export const useAuth = () => {
   // Sends a "set a new password" link to the address; the link lands on /reset-password.
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: getAuthRedirectUrl('recovery'),
     });
     return { error };
   };
