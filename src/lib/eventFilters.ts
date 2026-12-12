@@ -19,7 +19,7 @@ export const THEMES: { value: Theme; label: string }[] = [
   { value: 'gratis', label: 'Gratis' },
 ];
 
-export const DISTANCES = [5, 10, 25, 50, 100, 200, all];
+export const DISTANCES = [5, 10, 25, 50, 100, 200];
 
 const KEYWORDS: Record<Exclude<Theme, 'gratis'>, string[]> = {
   musica: ['música', 'musica', 'concierto', 'banda', 'festival', 'tocata', 'dj', 'rock', 'cumbia', 'jazz', 'coro', 'orquesta'],
