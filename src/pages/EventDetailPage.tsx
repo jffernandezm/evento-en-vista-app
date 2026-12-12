@@ -85,11 +85,11 @@ const EventDetailPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-muted pb-16">
-      <div className="relative">
+      <div className="relative bg-muted">
         <img 
           src={event.imageUrl} 
           alt={safeTitle} 
-          className="w-full h-64 md:h-96 object-cover"
+          className="w-full h-64 md:h-96 object-contain"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.src = '/placeholder.svg';

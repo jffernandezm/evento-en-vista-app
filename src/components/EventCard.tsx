@@ -17,7 +17,9 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
       <div className="absolute top-2 right-2 z-10">
         <FavoriteButton eventId={event.id} size="sm" />
       </div>
-      <img className="w-full h-48 object-cover" src={event.imageUrl} alt={event.title} />
+      <div className="w-full h-48 bg-muted flex items-center justify-center overflow-hidden">
+        <img className="w-full h-full object-contain" src={event.imageUrl} alt={event.title} />
+      </div>
       <CardHeader>
         <CardTitle className="text-xl font-bold">{event.title}</CardTitle>
       </CardHeader>

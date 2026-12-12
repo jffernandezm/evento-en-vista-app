@@ -5,6 +5,7 @@ import { EventType, UserEvent } from '@/types/event';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useSelectedComuna } from '@/hooks/useConsent';
 import { findComuna } from '@/lib/comunas';
+import { compareEventsByDate } from '@/lib/eventFilters';
 
 export const useEvents = () => {
   const [userEvents, setUserEvents] = useState<EventType[]>([]);
@@ -64,24 +65,8 @@ export const useEvents = () => {
         };
       });
 
-      // Ordenar: por proximidad (en tramos de 5 km) y luego por fecha más próxima
-      const today = new Date(new Date().toDateString()).getTime();
-      const dateKey = (e: EventType) => {
-        if (!e.start_date) return Number.MAX_SAFE_INTEGER;
-        const start = new Date(e.start_date + 'T00:00:00').getTime();
-        const end = e.end_date ? new Date(e.end_date + 'T00:00:00').getTime() : start;
-        if (end < today) return Number.MAX_SAFE_INTEGER - 1; // pasados al final
-        return Math.max(start, today); // en curso cuenta como hoy
-      };
-      const bucket = (e: EventType) =>
-        e.distanceKm !== undefined ? Math.floor(e.distanceKm / 5) : Number.MAX_SAFE_INTEGER;
-      eventsWithDistance.sort((a, b) => {
-        const ba = bucket(a), bb = bucket(b);
-        if (ba !== bb) return ba - bb;
-        const da = dateKey(a), db = dateKey(b);
-        if (da !== db) return da - db;
-        return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
-      });
+      // La portada ordena primero por fecha; la cercanía solo desempata.
+      eventsWithDistance.sort((a, b) => compareEventsByDate(a, b));
 
       return eventsWithDistance;
     } catch (error) {

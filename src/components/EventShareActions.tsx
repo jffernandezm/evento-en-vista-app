@@ -2,6 +2,7 @@ import { MessageCircle, Link2, CalendarPlus, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { EventType } from '@/types/event';
+import { getPublicEventUrl } from '@/lib/publicUrls';
 
 const icsDate = (d: string) => d.replace(/-/g, '');
 const icsEsc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
@@ -24,7 +25,7 @@ export const buildIcs = (e: EventType, url: string) => {
 
 const EventShareActions = ({ event }: { event: EventType }) => {
   const { toast } = useToast();
-  const url = `${window.location.origin}/event/${event.id}`;
+  const url = getPublicEventUrl(event.id);
   const hasCoords = event.latitude != null && event.longitude != null;
   const directions = hasCoords
     ? `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`

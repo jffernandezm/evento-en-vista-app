@@ -255,7 +255,7 @@ const EventMediaManager: React.FC<EventMediaManagerProps> = ({
                       <img
                         src={item.media_url}
                         alt="Evento"
-                        className="w-full h-64 object-cover rounded-lg"
+                        className="w-full h-64 object-contain bg-muted rounded-lg"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.src = '/placeholder.svg';

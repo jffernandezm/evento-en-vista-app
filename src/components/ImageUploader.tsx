@@ -70,7 +70,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ imageUrl, onImageChange, 
           <img 
             src={imageUrl} 
             alt="Preview" 
-            className="w-full h-48 object-cover rounded-lg border"
+            className="w-full h-48 object-contain bg-muted rounded-lg border"
           />
           <Button
             type="button"

@@ -63,3 +63,32 @@ export const matchesDate = (e: EventType, chip: DateChip, now = new Date()) => {
   const [from, to] = dateRange(chip, now);
   return start <= to && end >= from;
 };
+
+// La fecha manda: en curso cuenta como hoy, terminados al final y sin fecha al final de todo.
+export const compareEventsByDate = (a: EventType, b: EventType, now = new Date()) => {
+  const today = day(now).getTime();
+  const dateKey = (event: EventType) => {
+    const start = parse(event.start_date);
+    if (!start) return Number.MAX_SAFE_INTEGER;
+    const startTime = start.getTime();
+    const endTime = (parse(event.end_date) || start).getTime();
+    if (endTime < today) return Number.MAX_SAFE_INTEGER - 1;
+    return Math.max(startTime, today);
+  };
+
+  const dateDifference = dateKey(a) - dateKey(b);
+  if (dateDifference !== 0) return dateDifference;
+
+  const endA = parse(a.end_date) || parse(a.start_date);
+  const endB = parse(b.end_date) || parse(b.start_date);
+  const aIsPast = !!endA && endA.getTime() < today;
+  const bIsPast = !!endB && endB.getTime() < today;
+  if (aIsPast && bIsPast) {
+    const pastDateDifference = endB!.getTime() - endA!.getTime();
+    if (pastDateDifference !== 0) return pastDateDifference;
+  }
+
+  const distanceDifference = (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
+  if (distanceDifference !== 0) return distanceDifference;
+  return a.title.localeCompare(b.title, 'es');
+};

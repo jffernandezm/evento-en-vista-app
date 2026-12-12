@@ -9,3 +9,6 @@
 - [ ] Verificar el cambio real de clave desde un correo nuevo después de actualizar las direcciones: requiere acceso al correo del usuario.
 - [ ] Publicar la versión corregida: se comprobó que la URL publicada todavía usa emailRedirectTo: window.location.origin y no incluye /reset-password; requiere volver a publicar desde Lovable.
 - [x] Comprobar la nueva cuenta Outlook: correo confirmado el 12 de diciembre de 2026 a las 20:17 UTC y perfil existente; no necesita volver a registrarse.
+- [x] Ordenar la portada principalmente por fecha, usando la cercanía solo como desempate.
+- [x] Ajustar las imágenes principales para verse completas dentro de sus recuadros.
+- [x] Compartir por WhatsApp y copiar enlaces de la app pública para abrir panoramas sin iniciar sesión.
